@@ -19,8 +19,8 @@ class Chart extends Component {
   }
 
   componentDidMount() {
-    let apiChart = axios.get("http://localhost:8001/getdataChart");
-    let apiColor = axios.get("http://localhost:8002/getColor");
+    let apiChart = axios.get("http://localhost:8000/getdataChart");
+    let apiColor = axios.get("http://localhost:8000/getColor");
 
     axios.all([apiChart, apiColor]).then(
       axios.spread((...res) => {
@@ -50,7 +50,6 @@ class Chart extends Component {
             }
             groups[groupname].push(info[i].count);
           }
-
           var colorChart = dataColor.data.map((i) => i);
           var borderColor = "";
 
@@ -71,11 +70,11 @@ class Chart extends Component {
             });
           }
         });
-
         var chartData = Object.assign({}, this.state.chartData);
         chartData.labels = groupdate;
         chartData.datasets = datasets;
         this.setState({ chartData });
+        console.log(datasets);
       })
     );
   }
