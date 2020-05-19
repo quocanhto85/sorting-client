@@ -1,16 +1,19 @@
 import React from "react";
-import "./App.css";
 import { BrowserRouter as Router, Switch, Route, Link } from "react-router-dom";
 import Header from "./components/Header";
 import DataTable from "./components/DataTable";
 import DataChart from "./components/DataChart";
-
+import Sorting from "./components/Sorting";
+// import Main from "./components/test";
 function App() {
   return (
-    <div className="App">
-      <Header />
+    <div>
+      {/* <Header />
+      <Sorting />
       <DataTable />
-      <DataChart />
+      <DataChart /> */}
+      <Sorting />
+      {/* <DataChart /> */}
     </div>
   );
 }

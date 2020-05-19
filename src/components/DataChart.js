@@ -69,12 +69,13 @@ class Chart extends Component {
               fill: false,
             });
           }
+          console.log(groupname);
         });
         var chartData = Object.assign({}, this.state.chartData);
         chartData.labels = groupdate;
         chartData.datasets = datasets;
         this.setState({ chartData });
-        console.log(datasets);
+        // console.log(datasets);
       })
     );
   }
@@ -100,7 +101,7 @@ class Chart extends Component {
                   ticks: {
                     beginAtZero: true,
                     min: 0,
-                    max: 20,
+                    max: 8000,
                   },
                 },
               ],
