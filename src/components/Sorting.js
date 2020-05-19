@@ -75,14 +75,13 @@ class Sorting extends Component {
 
   handleSort = (e) => {
     e.preventDefault();
-    console.log(this.state.startDate.date);
     // console.log(this.state.startDate._d);
     // console.log(this.state.endDate._d);
     // console.log(this.state.endDate);
     // console.log(this.state.name);
     const dataSort = {
-      startDate: this.state.startDate,
-      endDate: this.state.endDate,
+      startDate: this.state.startDate._d,
+      endDate: this.state.endDate._d,
       name: this.state.name,
     };
 
