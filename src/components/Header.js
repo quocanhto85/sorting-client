@@ -13,7 +13,7 @@ class Header extends Component {
       <React.Fragment>
         <div style={Nav}>
           <h1>
-            <b>Sorting Tool</b>
+            <b>Công Cụ Lọc Dữ Liệu</b>
           </h1>
         </div>
       </React.Fragment>
