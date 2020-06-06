@@ -150,7 +150,7 @@ class Sorting extends Component {
     var dataColor = response.data;
     var datasets = [];
     var groupdate = [];
-
+    var services = [];
     var dataSort = Object.values(lodash.groupBy(this.state.sort, "name"));
     var dateSort = Object.values(lodash.groupBy(this.state.sort, "name"));
 
@@ -185,18 +185,22 @@ class Sorting extends Component {
       dataSort.sort((a, b) => {
         return parseInt(a[0].name.substr(2)) - parseInt(b[0].name.substr(2));
       });
+
+      console.log(dataSort);
       dataSort.map((info) => {
-        console.log(info);
         var groups = {};
         //group together the count number with the same name
         for (var i = 0; i < info.length; i++) {
           var groupname = info[i].name;
+          if (services.indexOf(groupname) === -1) {
+            services.push(groupname);
+          }
+
+          // console.log(services);
           if (!groups[groupname]) {
             groups[groupname] = [];
           }
-          // var dates = groupdate.map((info) => info);
-          // console.log(dates);
-          // for (var j = 0; j < )
+          console.log(groups);
           groups[groupname].push(info[i].count);
         }
 
@@ -205,22 +209,60 @@ class Sorting extends Component {
         var colorChart = dataColor.map((dataColor) => dataColor);
         var borderColor = "";
 
-        for (var groupname in groups) {
-          //set color for the line chart
+        for (var d = 0; d < groupdate.length; d++) {
+          var date = groupdate[d];
+          // console.log(date);
           for (var i = 0; i < colorChart.length; i++) {
             if (colorChart[i].name === groupname) {
               borderColor = colorChart[i].color;
               i = colorChart.length;
             }
           }
+          for (var s = 0; s < services.length; s++) {
+            var item = info.find(
+              (Element) =>
+                dateFormat(Element.date.substring(0, 10), "dd/mm/yyyy") ===
+                  date && Element.name === services[s]
+            );
 
-          datasets.push({
-            label: groupname,
-            data: groups[groupname],
-            borderColor: borderColor,
-            fill: false,
-          });
+            if (item == null) {
+              item = {
+                label: services[s],
+                data: 0,
+                borderColor: borderColor,
+                fill: false,
+              };
+              datasets.push(item);
+            } else {
+              item = {
+                label: services[s],
+                data: groups[groupname],
+                borderColor: borderColor,
+                fill: false,
+              };
+
+              datasets.push(item);
+            }
+          }
         }
+
+        // for (var groupname in groups) {
+        //   //set color for the line chart
+        //   for (var i = 0; i < colorChart.length; i++) {
+        //     if (colorChart[i].name === groupname) {
+        //       borderColor = colorChart[i].color;
+        //       i = colorChart.length;
+        //       // break;
+        //     }
+        //   }
+
+        //   datasets.push({
+        //     label: groupname,
+        //     data: groups[groupname],
+        //     borderColor: borderColor,
+        //     fill: false,
+        //   });
+        // }
 
         var chartData = Object.assign({}, chartData);
         chartData.labels = groupdate;
