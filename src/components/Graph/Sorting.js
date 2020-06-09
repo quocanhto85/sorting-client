@@ -155,8 +155,8 @@ class Sorting extends Component {
     var dateSort = Object.values(lodash.groupBy(this.state.sort, "name"));
 
     //Get date info
-
     var groupsort = [];
+    var datatest = [];
     dataSort.map((i) => {
       i.map((a) => {
         if (groupsort.indexOf(a.name) === -1) {
@@ -176,9 +176,13 @@ class Sorting extends Component {
             dateFormat(search.date.substring(0, 10), "dd/mm/yyyy")
           );
         }
+
+        var service = search.name;
+        if (services.indexOf(service) < 0) services.push(service);
       });
     });
 
+    console.log(dataSort);
     if (dataSort.length == 0 && dateSort.length == 0) {
       this.setState({ chartData: {} });
     } else {
@@ -186,7 +190,31 @@ class Sorting extends Component {
         return parseInt(a[0].name.substr(2)) - parseInt(b[0].name.substr(2));
       });
 
-      console.log(dataSort);
+      dataSort.forEach((element) => {
+        if (services.indexOf(element.name) === -1) {
+          services.push(element.name);
+        }
+      });
+      groupdate.forEach((date) => {
+        services.forEach((service) => {
+          dataSort.map((i) =>
+            i.find(
+              (element) =>
+                element.date.indexOf(date) >= 0 && element.name === service
+            )
+          );
+
+          if (dataSort === null || dataSort === undefined) {
+            dataSort = {
+              _id: "123",
+              date: date + "T00:00:00.000Z",
+              count: 0,
+              name: service,
+            };
+          }
+          console.log(dataSort);
+        });
+      });
       dataSort.map((info) => {
         var groups = {};
         //group together the count number with the same name
@@ -200,70 +228,29 @@ class Sorting extends Component {
           if (!groups[groupname]) {
             groups[groupname] = [];
           }
-          console.log(groups);
+
           groups[groupname].push(info[i].count);
         }
 
-        // console.log(groupname + " " + groups[groupname]);
         //get color
         var colorChart = dataColor.map((dataColor) => dataColor);
         var borderColor = "";
-
-        for (var d = 0; d < groupdate.length; d++) {
-          var date = groupdate[d];
-          // console.log(date);
+        for (var groupname in groups) {
+          //set color for the line chart
           for (var i = 0; i < colorChart.length; i++) {
             if (colorChart[i].name === groupname) {
               borderColor = colorChart[i].color;
               i = colorChart.length;
+              // break;
             }
           }
-          for (var s = 0; s < services.length; s++) {
-            var item = info.find(
-              (Element) =>
-                dateFormat(Element.date.substring(0, 10), "dd/mm/yyyy") ===
-                  date && Element.name === services[s]
-            );
-
-            if (item == null) {
-              item = {
-                label: services[s],
-                data: 0,
-                borderColor: borderColor,
-                fill: false,
-              };
-              datasets.push(item);
-            } else {
-              item = {
-                label: services[s],
-                data: groups[groupname],
-                borderColor: borderColor,
-                fill: false,
-              };
-
-              datasets.push(item);
-            }
-          }
+          datasets.push({
+            label: groupname,
+            data: groups[groupname],
+            borderColor: borderColor,
+            fill: false,
+          });
         }
-
-        // for (var groupname in groups) {
-        //   //set color for the line chart
-        //   for (var i = 0; i < colorChart.length; i++) {
-        //     if (colorChart[i].name === groupname) {
-        //       borderColor = colorChart[i].color;
-        //       i = colorChart.length;
-        //       // break;
-        //     }
-        //   }
-
-        //   datasets.push({
-        //     label: groupname,
-        //     data: groups[groupname],
-        //     borderColor: borderColor,
-        //     fill: false,
-        //   });
-        // }
-
         var chartData = Object.assign({}, chartData);
         chartData.labels = groupdate;
         chartData.datasets = datasets;
