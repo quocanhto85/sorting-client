@@ -10,7 +10,8 @@ import axios from "axios";
 import lodash from "lodash";
 import DataTable from "../Table/TableData";
 import DataChart from "./DataChart";
-import "../../Sort.css";
+import TableSort from "../Table/TableSort";
+import "../../CSS/Sort.css";
 
 import {
   Button,
@@ -26,12 +27,13 @@ class Sorting extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      startDate: moment().subtract(1, "month"),
+      startDate: moment().subtract(2, "month"),
       endDate: moment(),
       focusedInput: null,
       docs: [],
       name: "Tất Cả",
       hidden: false,
+      maxCount: 0,
       sort: [],
       chartData: {
         labels: [],
@@ -149,132 +151,54 @@ class Sorting extends Component {
     let response = await axios.get("http://localhost:8000/getColor");
     var dataColor = response.data;
     var datasets = [];
-    var groupdate = [];
-    var services = [];
-    var dataSort = Object.values(lodash.groupBy(this.state.sort, "name"));
-    var dateSort = Object.values(lodash.groupBy(this.state.sort, "name"));
+    var arrInit = this.state.sort;
+    var arrDate = [...new Set(arrInit.map((x) => x.date))];
+    var arrDateFm = [...new Set(arrInit.map((x) => x.date.split("T")[0]))];
 
-    //Get date info
+    dataColor.forEach((color) => {
+      var svName = color["name"];
+      var color = color["color"];
+      var data = [];
+      // console.log(svName)
+      arrDate.forEach((date) => {
+        //console.log(date.split("T")[0])
+        var cnt = arrInit.findIndex(
+          (e) => e["name"] == svName && e["date"] == date
+        );
+        var count = 0;
 
-    var groupsort = [];
-    dataSort.map((i) => {
-      i.map((a) => {
-        if (groupsort.indexOf(a.name) === -1) {
-          groupsort.push(a.name);
+        if (cnt > 0) {
+          count = arrInit[cnt]["count"];
         }
+        data.push(count);
+      });
+      datasets.push({
+        label: svName,
+        data: data,
+        borderColor: color,
+        fill: false,
       });
     });
 
-    dateSort.map((info) => {
-      info.map((search) => {
-        if (
-          groupdate.indexOf(
-            dateFormat(search.date.substring(0, 10), "dd/mm/yyyy")
-          ) === -1
-        ) {
-          groupdate.push(
-            dateFormat(search.date.substring(0, 10), "dd/mm/yyyy")
-          );
-        }
-      });
+    var dataCount = [];
+
+    arrInit.map((infoCount) => {
+      if (dataCount.indexOf(infoCount.count) === -1) {
+        dataCount.push(infoCount.count);
+      }
     });
 
-    if (dataSort.length == 0 && dateSort.length == 0) {
-      this.setState({ chartData: {} });
-    } else {
-      dataSort.sort((a, b) => {
-        return parseInt(a[0].name.substr(2)) - parseInt(b[0].name.substr(2));
-      });
+    this.state.maxCount = dataCount.reduce((a, b) => {
+      return Math.max(a, b);
+    });
 
-      console.log(dataSort);
-      dataSort.map((info) => {
-        var groups = {};
-        //group together the count number with the same name
-        for (var i = 0; i < info.length; i++) {
-          var groupname = info[i].name;
-          if (services.indexOf(groupname) === -1) {
-            services.push(groupname);
-          }
-
-          // console.log(services);
-          if (!groups[groupname]) {
-            groups[groupname] = [];
-          }
-          console.log(groups);
-          groups[groupname].push(info[i].count);
-        }
-
-        // console.log(groupname + " " + groups[groupname]);
-        //get color
-        var colorChart = dataColor.map((dataColor) => dataColor);
-        var borderColor = "";
-
-        for (var d = 0; d < groupdate.length; d++) {
-          var date = groupdate[d];
-          // console.log(date);
-          for (var i = 0; i < colorChart.length; i++) {
-            if (colorChart[i].name === groupname) {
-              borderColor = colorChart[i].color;
-              i = colorChart.length;
-            }
-          }
-          for (var s = 0; s < services.length; s++) {
-            var item = info.find(
-              (Element) =>
-                dateFormat(Element.date.substring(0, 10), "dd/mm/yyyy") ===
-                  date && Element.name === services[s]
-            );
-
-            if (item == null) {
-              item = {
-                label: services[s],
-                data: 0,
-                borderColor: borderColor,
-                fill: false,
-              };
-              datasets.push(item);
-            } else {
-              item = {
-                label: services[s],
-                data: groups[groupname],
-                borderColor: borderColor,
-                fill: false,
-              };
-
-              datasets.push(item);
-            }
-          }
-        }
-
-        // for (var groupname in groups) {
-        //   //set color for the line chart
-        //   for (var i = 0; i < colorChart.length; i++) {
-        //     if (colorChart[i].name === groupname) {
-        //       borderColor = colorChart[i].color;
-        //       i = colorChart.length;
-        //       // break;
-        //     }
-        //   }
-
-        //   datasets.push({
-        //     label: groupname,
-        //     data: groups[groupname],
-        //     borderColor: borderColor,
-        //     fill: false,
-        //   });
-        // }
-
-        var chartData = Object.assign({}, chartData);
-        chartData.labels = groupdate;
-        chartData.datasets = datasets;
-
-        this.setState({ chartData });
-      });
-    }
+    var chartData = Object.assign({}, chartData);
+    chartData.labels = arrDateFm;
+    chartData.datasets = datasets;
+    this.setState({ chartData });
   }
 
   render() {
-    // console.log(this.state.chartData);
     const { startDate, endDate, focusedInput } = this.state;
     return (
       <div className="Sort">
@@ -332,10 +256,14 @@ class Sorting extends Component {
         >
           Tìm Kiếm
         </Button>
-
         {this.state.hidden ? <DataTable sort={this.state.sort} /> : null}
-
-        {this.state.hidden ? <DataChart sort={this.state.chartData} /> : null}
+        {/* Replace DataTable for pagination */}
+        {this.state.hidden ? (
+          <DataChart
+            sort={this.state.chartData}
+            maxCount={this.state.maxCount}
+          />
+        ) : null}
       </div>
     );
   }

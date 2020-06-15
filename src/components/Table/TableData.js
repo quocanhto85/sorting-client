@@ -8,7 +8,7 @@ const Body = (props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [dataPerPage] = useState(10);
   const res = props.sort;
-
+  console.log(res);
   useEffect(() => {
     const fetchPosts = () => {
       setLoading(true);
@@ -28,6 +28,7 @@ const Body = (props) => {
   const paginate = (dataNumber) => {
     setCurrentPage(dataNumber);
   };
+
   return (
     <div>
       <br />

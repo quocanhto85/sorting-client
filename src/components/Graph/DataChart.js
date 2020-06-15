@@ -24,7 +24,7 @@ class DataChart extends Component {
                   ticks: {
                     beginAtZero: true,
                     min: 0,
-                    max: 5000,
+                    max: this.props.maxCount + 100,
                   },
                 },
               ],
