@@ -41,14 +41,6 @@ class Login extends React.Component {
     });
   };
 
-  Login = () => {
-    console.log("aaa");
-    this.setState({ isLoggedIn: true });
-
-    if (this.state.isLoggedIn) {
-      return <Redirect to="/" />;
-    }
-  };
   render() {
     return (
       <div className="app flex-row align-items-center">
@@ -90,7 +82,13 @@ class Login extends React.Component {
                   <Input placeholder="password" type="password"></Input>
                 </InputGroup>
                 <div className="text-center">
-                  <ButtonToggle onClick={this.Login}>Đăng Nhập</ButtonToggle>
+                  <Link
+                    to="/sort"
+                    style={{ color: "#FFF" }}
+                    underlayColor="#4a4d4f"
+                  >
+                    <ButtonToggle>Đăng Nhập</ButtonToggle>
+                  </Link>
                 </div>
               </form>
             </CardBody>

@@ -4,6 +4,7 @@ import dateFormat from "dateformat";
 import { Table } from "react-bootstrap";
 
 const TableSort = ({ dataTable, loading }) => {
+  // console.log(this.props.sort);
   if (loading) {
     return <h2>Loading...</h2>;
   } else {
@@ -26,6 +27,14 @@ const TableSort = ({ dataTable, loading }) => {
               <td>{data.count}</td>
             </tr>
           ))}
+          {/* {this.props.sort.map((data, i) => (
+            <tr key={i}>
+              <td>{i + 1}</td>
+              <td>{dateFormat(data.date.substring(0, 10), "dd/mm/yyyy")}</td>
+              <td>{data.name}</td>
+              <td>{data.count}</td>
+            </tr>
+          ))} */}
         </tbody>
       </Table>
     );
