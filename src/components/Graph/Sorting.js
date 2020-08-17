@@ -5,10 +5,8 @@ import "react-dates/lib/css/_datepicker.css";
 import { DateRangePicker } from "react-dates";
 import { START_DATE, END_DATE } from "react-dates/constants";
 import moment from "moment";
-import dateFormat from "dateformat";
 import axios from "axios";
 import lodash from "lodash";
-import DataTable from "../Table/TableData";
 import DataChart from "./DataChart";
 import TableSort from "../Table/TableSort";
 import "../../CSS/Sort.css";
@@ -27,7 +25,7 @@ class Sorting extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      startDate: moment().subtract(2, "month"),
+      startDate: moment().subtract(4, "month"),
       endDate: moment(),
       focusedInput: null,
       docs: [],
@@ -46,9 +44,6 @@ class Sorting extends Component {
         ],
       },
     };
-
-    this.handleSort = this.handleSort.bind(this);
-    this.chart = this.chart.bind(this);
   }
 
   onDatesChange = ({ startDate, endDate }) =>
@@ -107,47 +102,40 @@ class Sorting extends Component {
     this.setState({ name: e.target.value });
   };
 
-  handleSort(e) {
-    e.preventDefault();
-    var start = new Date(this.state.startDate._d);
-    var end = new Date(this.state.endDate._d);
-    var startDate =
-      start.getFullYear() +
-      "-" +
-      (start.getMonth() + 1) +
-      "-" +
-      start.getDate();
+  handleSort = async (e) => {
+    try {
+      e.preventDefault();
+      var start = new Date(this.state.startDate._d);
+      var end = new Date(this.state.endDate._d);
+      var startDate =
+        start.getFullYear() +
+        "-" +
+        (start.getMonth() + 1) +
+        "-" +
+        start.getDate();
 
-    var endDate =
-      end.getFullYear() + "-" + (end.getMonth() + 1) + "-" + end.getDate();
+      var endDate =
+        end.getFullYear() + "-" + (end.getMonth() + 1) + "-" + end.getDate();
 
-    const dataSort = {
-      startDate: startDate,
-      endDate: endDate,
-      name: this.state.name,
-    };
+      const dataSort = {
+        startDate: startDate,
+        endDate: endDate,
+        name: this.state.name,
+      };
 
-    axios.post("http://localhost:8000/sort", dataSort).then((response) => {
-      var sort = response.data;
-      var objSort = [];
-      var strSort = "";
-
-      //convert string into Object
-      for (var scan = 0; scan < sort.length; scan++) {
-        strSort += sort[scan];
-        if (sort[scan] === "}") {
-          objSort.push(JSON.parse(strSort));
-          strSort = "";
-        }
-      }
-
-      this.setState({ hidden: true, sort: objSort });
-    });
-  }
+      const response = await axios.post("http://localhost:8000/sort", dataSort);
+      if (!response) return;
+      const sort = response.data || [];
+      await this.setState({ hidden: true, sort });
+      await this.chart();
+    } catch (ex) {
+      console.log(ex);
+    }
+  };
 
   //CHART SECTION
 
-  async chart() {
+  chart = async () => {
     let response = await axios.get("http://localhost:8000/getColor");
     var dataColor = response.data;
     var datasets = [];
@@ -157,13 +145,13 @@ class Sorting extends Component {
 
     dataColor.forEach((color) => {
       var svName = color["name"];
-      var color = color["color"];
+      var colorChart = color["color"];
       var data = [];
       // console.log(svName)
       arrDate.forEach((date) => {
         //console.log(date.split("T")[0])
         var cnt = arrInit.findIndex(
-          (e) => e["name"] == svName && e["date"] == date
+          (e) => e["name"] === svName && e["date"] === date
         );
         var count = 0;
 
@@ -175,7 +163,7 @@ class Sorting extends Component {
       datasets.push({
         label: svName,
         data: data,
-        borderColor: color,
+        borderColor: colorChart,
         fill: false,
       });
     });
@@ -190,13 +178,13 @@ class Sorting extends Component {
 
     this.state.maxCount = dataCount.reduce((a, b) => {
       return Math.max(a, b);
-    });
+    }, 0);
 
-    var chartData = Object.assign({}, chartData);
+    var chartData = {};
     chartData.labels = arrDateFm;
     chartData.datasets = datasets;
     this.setState({ chartData });
-  }
+  };
 
   render() {
     const { startDate, endDate, focusedInput } = this.state;
@@ -248,22 +236,18 @@ class Sorting extends Component {
           style={{ marginTop: "30px" }}
           onClick={(e) => {
             this.handleSort(e);
-
-            setTimeout(() => {
-              this.chart();
-            }, 500);
           }}
         >
           Tìm Kiếm
         </Button>
-        {this.state.hidden ? <DataTable sort={this.state.sort} /> : null}
+        {this.state.hidden && <TableSort sort={this.state.sort || []} />}
         {/* Replace DataTable for pagination */}
-        {this.state.hidden ? (
+        {this.state.hidden && (
           <DataChart
             sort={this.state.chartData}
             maxCount={this.state.maxCount}
           />
-        ) : null}
+        )}
       </div>
     );
   }

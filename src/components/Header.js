@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, {  } from "react";
 
 const Title = {
   background: "#333",
@@ -7,18 +7,16 @@ const Title = {
   padding: "10px",
 };
 
-class Header extends Component {
-  render() {
-    return (
-      <React.Fragment>
-        <div style={Title}>
-          <h1>
-            <b>Công Cụ Lọc Dữ Liệu</b>
-          </h1>
-        </div>
-      </React.Fragment>
-    );
-  }
-}
+const Header = () => {
+  return (
+    <React.Fragment>
+      <div style={Title}>
+        <h1>
+          <b>Công Cụ Lọc Dữ Liệu</b>
+        </h1>
+      </div>
+    </React.Fragment>
+  );
+};
 
 export default Header;

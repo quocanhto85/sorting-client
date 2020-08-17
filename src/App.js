@@ -5,9 +5,6 @@ import Login from "./components/Login";
 import {
   BrowserRouter as Router,
   Route,
-  Switch,
-  Redirect,
-  Link,
 } from "react-router-dom";
 
 class App extends Component {

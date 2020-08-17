@@ -1,36 +1,62 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
-import dateFormat from "dateformat";
-import { Table } from "react-bootstrap";
+import { MDBDataTable } from "mdbreact";
+import { formatDate } from "../../utils";
 
-const TableSort = ({ dataTable, loading }) => {
-  // console.log(this.props.sort);
-  if (loading) {
-    return <h2>Loading...</h2>;
-  } else {
-    return (
-      <Table striped bordered hover>
-        <thead>
-          <tr>
-            <th>STT</th>
-            <th>Ngày</th>
-            <th>Dịch Vụ</th>
-            <th>Số Lượng</th>
-          </tr>
-        </thead>
-        <tbody>
-          {dataTable.map((data, i) => (
-            <tr key={i}>
-              <td>{i + 1}</td>
-              <td>{dateFormat(data.date.substring(0, 10), "dd/mm/yyyy")}</td>
-              <td>{data.name}</td>
-              <td>{data.count}</td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-    );
-  }
+const columns = [
+  {
+    label: "STT",
+    field: "number",
+    sort: "asc",
+    width: 100,
+  },
+  {
+    label: "Ngày",
+    field: "date",
+    sort: "asc",
+    width: 150,
+  },
+  {
+    label: "Dịch Vụ",
+    field: "name",
+    sort: "asc",
+    width: 200,
+  },
+  {
+    label: "Số Lượng",
+    field: "count",
+    sort: "asc",
+    width: 100,
+  },
+];
+
+const TableSort = (props) => {
+  let [dataChart, setDataChart] = useState({ columns, rows: [] });
+
+  const { sort = [] } = props;
+  useEffect(() => {
+    const newRows = sort
+      .map((data) => {
+        const { _id, ...rest } = data;
+        return { ...rest };
+      })
+      .map((data, i) => {
+        data.date = formatDate(data.date);
+        Object.assign(data, { number: i + 1 });
+        return data;
+      });
+    dataChart.rows = newRows;
+    setDataChart({ ...dataChart });
+  }, [sort]);
+
+  return (
+    <div>
+      <br />
+      <h3>Dữ Liệu Tìm Kiếm:</h3>
+      <br />
+      <MDBDataTable striped bordered hover small data={dataChart} />
+    </div>
+  );
 };
 
 export default TableSort;
